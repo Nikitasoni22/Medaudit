@@ -150,6 +150,9 @@ python scripts/browser_check.py
 
 The browser check starts disposable services on ports 18000/18001 and writes
 screenshots to `docs/screenshots/`. It does not reset your running dataset.
+To check registration without replacing report screenshots, run
+`python scripts/browser_check.py --registration-only`. This checks visible validation
+and server errors, doctor/receptionist registration, and persistence after reload.
 GitHub Actions checks Windows and Linux; read the actual run for remote status.
 
 ## Tests

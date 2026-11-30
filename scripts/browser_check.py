@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rehearse critical UI flows on disposable data and save screenshots."""
 import json
+import argparse
 import os
 from pathlib import Path
 import subprocess
@@ -13,9 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from medaudit.config import Config
 from medaudit.setup import DEMO_PASSWORDS, init_system
+from registration_checks import check_registration
 
 
-def main():
+def main(registration_only=False):
     from playwright.sync_api import sync_playwright
     output = ROOT / 'docs' / 'screenshots'
     output.mkdir(parents=True, exist_ok=True)
@@ -47,11 +49,18 @@ def main():
                 for page in [h, a]:
                     page.on('pageerror', lambda error: errors.append(str(error)))
                 h.goto('http://127.0.0.1:18000')
-                h.screenshot(path=str(output / 'hospital-sign-in.png'), full_page=True)
+                if not registration_only:
+                    h.screenshot(path=str(output / 'hospital-sign-in.png'), full_page=True)
                 h.get_by_label('Username', exact=True).fill('dr.rao')
                 h.get_by_label('Password', exact=True).fill(DEMO_PASSWORDS['dr.rao'])
                 h.get_by_role('button', name='Sign in to hospital').click()
                 h.get_by_role('button', name='Aarav Sharma').wait_for()
+                if registration_only:
+                    check_registration(h)
+                    assert not errors, errors
+                    browser.close()
+                    print('PASS: visible date/name/server errors; doctor and receptionist registration; saved patient survives reload.')
+                    return
                 h.screenshot(path=str(output / 'hospital-directory.png'), full_page=True)
                 h.get_by_role('button', name='Aarav Sharma').click()
                 h.get_by_label('Diagnosis', exact=True).wait_for()
@@ -106,6 +115,7 @@ def main():
                 a.get_by_role('heading', name='Your audit trail checks out.').wait_for()
                 assert a.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'mobile overflow'
                 a.screenshot(path=str(output / 'mobile-overview.png'), full_page=True)
+                check_registration(h)
                 assert not errors, errors
                 browser.close()
                 print('PASS: hospital access, emergency grant, review, findings, policy simulation, export, all navigation, mobile layout; no page errors.')
@@ -117,4 +127,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--registration-only', action='store_true', help='check registration without replacing report screenshots')
+    main(parser.parse_args().registration_only)

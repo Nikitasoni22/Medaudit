@@ -47,25 +47,52 @@ async function patientList(q='') {
     <div id="list" style="margin-top:10px"></div></div>`;
   $('#s').onclick = () => patientList($('#q').value); $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') patientList($('#q').value); });
   $('#new') && ($('#new').onclick = newPatient);
+  const list = $('#list');
   try {
     const rows = await api('/api/patients?q=' + encodeURIComponent(q));
-    $('#list').innerHTML = rows.length ? `<table><tr><th>ID</th><th>Name</th><th>DOB</th><th>Sex</th><th>Ward</th></tr>` +
+    if (!list.isConnected) return;
+    list.innerHTML = rows.length ? `<table><tr><th>ID</th><th>Name</th><th>DOB</th><th>Sex</th><th>Ward</th></tr>` +
       rows.map(r => `<tr class="click" data-pid="${esc(r.pid)}"><td>${esc(r.pid)}</td><td><button data-patient="${esc(r.pid)}">${esc(r.name)}</button></td><td>${esc(r.dob)}</td><td>${esc(r.sex)}</td><td>${esc(r.ward)}</td></tr>`).join('') + '</table>'
       : '<p class="hint">No patients found.</p>';
     document.querySelectorAll('[data-patient]').forEach(button => button.onclick=()=>patientView(button.dataset.patient));
-  } catch(e) { $('#list').innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+  } catch(e) { if (list.isConnected) list.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
 }
 
 function newPatient() {
-  app.innerHTML = `<div class="card"><h2>Register patient</h2><div class="row">
-    <div class="grow"><label for="n">Full name</label><input id="n"></div><div class="grow"><label for="d">Date of birth</label><input id="d" type="date"></div></div>
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  app.innerHTML = `<form class="card" id="patient-registration"><h2>Register patient</h2><div class="row">
+    <div class="grow"><label for="n">Full name</label><input id="n" required maxlength="100" autocomplete="name"></div><div class="grow"><label for="d">Date of birth</label><input id="d" type="date" required max="${today}" aria-describedby="dob-hint"><p class="hint" id="dob-hint">Date of birth cannot be in the future.</p></div></div>
     <div class="row"><div class="grow"><label for="x">Sex</label><select id="x"><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select></div>
-    <div class="grow"><label for="w">Ward</label><input id="w"></div></div><div id="err"></div>
-    <div class="row" style="margin-top:14px"><button class="primary" id="ok">Register</button><button id="cancel">Cancel</button></div></div>`;
-  $('#cancel').onclick = () => patientList();
-  $('#ok').onclick = async () => {
-    try { const r = await api('/api/patients','POST',{name:$('#n').value, dob:$('#d').value, sex:$('#x').value, ward:$('#w').value}); patientView(r.pid); }
-    catch(e) { $('#err').innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+    <div class="grow"><label for="w">Ward</label><input id="w" maxlength="40"></div></div><div id="registration-error" role="alert"></div>
+    <div class="row" style="margin-top:14px"><button class="primary" id="ok" type="submit">Register</button><button id="cancel" type="button">Cancel</button></div></form>`;
+  const form = $('#patient-registration'), name = form.querySelector('#n'), dob = form.querySelector('#d');
+  const submit = form.querySelector('#ok'), cancel = form.querySelector('#cancel'), error = form.querySelector('#registration-error');
+  const showError = message => { error.className = 'notice bad'; error.textContent = message; };
+  cancel.onclick = () => patientList();
+  form.addEventListener('invalid', event => {
+    const field = event.target;
+    showError(field === dob ? (dob.validity.rangeOverflow ? 'Date of birth cannot be in the future.' : 'Enter a valid date of birth.')
+      : field === name ? 'Enter the patient’s full name (up to 100 characters).' : field.validationMessage);
+  }, true);
+  name.addEventListener('input', () => name.setCustomValidity(''));
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    name.value = name.value.trim();
+    if (!name.value) { name.setCustomValidity('Enter the patient’s full name.'); name.reportValidity(); return; }
+    error.textContent = ''; error.className = '';
+    submit.disabled = cancel.disabled = true; submit.textContent = 'Registering…';
+    try {
+      const r = await api('/api/patients','POST',{name:name.value, dob:dob.value, sex:form.querySelector('#x').value, ward:form.querySelector('#w').value.trim()});
+      if (!token || !form.isConnected) return;
+      await patientView(r.pid);
+      if (!token) return;
+      const notice = document.createElement('div');
+      notice.className = 'notice ok'; notice.setAttribute('role','status');
+      notice.textContent = `Patient registered successfully. Patient ID: ${r.pid}`;
+      app.prepend(notice);
+    } catch(e) { showError(e.message); }
+    finally { submit.disabled = cancel.disabled = false; submit.textContent = 'Register'; }
   };
 }
 
