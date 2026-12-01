@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 const root = $('#root');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = t => t ? new Date(typeof t === 'number' ? t * 1000 : t).toLocaleString() : '—';
-const brand = '<div class="brand"><span class="brand-mark" aria-hidden="true">+</span>MedAudit<span class="screen-reader"> security workspace</span></div>';
+const brand = '<div class="brand"><img class="brand-symbol" src="/assets/brand-mark.svg" alt="" width="40" height="40"><span class="wordmark">Med<span>Audit</span></span><span class="screen-reader"> security workspace</span></div>';
 const navItems = [['overview','Overview'],['logs','Audit trail'],['reviews','Emergency reviews'],['findings','Security findings'],['reports','Patient reports'],['export','Evidence export'],['checkpoints','Checkpoints'],['engineering','Engineering'],['demo','Demo guide'],['activity','Console activity']];
 let token = null, me = null, page = 'overview', revision = 0, poll = null, engineeringTab = 'requirements';
 

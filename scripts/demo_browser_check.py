@@ -34,6 +34,13 @@ def main():
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto('http://127.0.0.1:18002')
             page.get_by_role('heading', name='Your secure care demo.').wait_for()
+            expect(page.get_by_role('button', name='MedAudit overview', exact=True)).to_be_visible()
+            logo = page.locator('.header-main .brand-symbol')
+            expect(logo).to_be_visible()
+            assert logo.evaluate('image => image.complete && image.naturalWidth > 0'), 'Brand asset did not load'
+            assert page.request.get('http://127.0.0.1:18002/assets/brand-mark.svg').status == 200
+            expect(page.get_by_role('button', name='Start guided demo', exact=True)).to_be_enabled()
+            page.screenshot(path=str(output / 'overview.png'), full_page=True)
             page.get_by_role('button', name='Switch to Pooja Mehta', exact=True).click()
             expect(page.get_by_label('Presenting as')).to_have_value('nurse.mehta')
             expect(page.get_by_label('Clinical notes', exact=True)).not_to_be_editable()
@@ -140,7 +147,6 @@ def main():
             expect(page.get_by_role('heading', name='Your secure care demo.')).to_be_visible()
             expect(page.get_by_role('status')).to_contain_text('reset')
             assert len(page.context.pages) == 1, 'Demo opened another tab'
-            page.screenshot(path=str(output / 'overview.png'), full_page=True)
             for width, height in [(390, 844), (768, 1024)]:
                 page.set_viewport_size({'width': width, 'height': height})
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Overflow at {width}'

@@ -47,3 +47,11 @@ neutral surfaces, one primary demo action, six direct role cards, shorter page
 titles and step instructions. Put talking points in optional Presenter notes.
 Keep the existing role and security flows. Verify the full browser rehearsal on
 desktop, mobile and tablet, including card-based switching and note disclosure.
+
+## Brand and layout / 2026-12-01
+
+Use one local SVG mark across the demo, hospital, auditor, sign-in pages and
+favicons. The shield, M and check identify protected medical access and verified
+evidence. The demo uses compact top navigation and a centered, wider workspace.
+The independent service UIs share its neutral surfaces, teal accent and form
+spacing. Keep security operations and the existing single-tab walkthrough.

@@ -145,5 +145,6 @@ def create(workspace_root: str | None = None, pbkdf2_iters: int = 310_000) -> Fa
 
     app.mount('/hospital', Service('hospital'))
     app.mount('/auditor', Service('auditor'))
+    app.mount('/assets', StaticFiles(directory=Path(__file__).parents[1] / 'static'))
     app.mount('/', StaticFiles(directory=Path(__file__).with_name('static'), html=True))
     return app

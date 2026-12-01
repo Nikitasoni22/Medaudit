@@ -80,6 +80,7 @@ def main(registration_only=False):
                 a.get_by_role('heading', name='Your audit trail checks out.').wait_for()
                 a.get_by_role('button', name='Publish checkpoint', exact=True).click()
                 a.get_by_role('heading', name='Your audit trail checks out.').wait_for()
+                a.get_by_text('Latest checkpoint #', exact=False).wait_for()
                 a.screenshot(path=str(output / 'auditor-overview.png'), full_page=True)
                 a.get_by_role('button', name='Emergency reviews', exact=False).first.click()
                 a.get_by_label('Review explanation').fill('Emergency reason and patient access checked; appropriate response.')

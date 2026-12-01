@@ -83,11 +83,17 @@ async function run(action) {
   }
 }
 function shell() {
-  $('#root').innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="mark">+</span>MedAudit</div><div class="nav-label">WORKSPACE</div><nav class="nav" aria-label="Demo navigation">
-    ${[['overview','grid','Overview'],['workspace','people','Live workspace'],['evidence','file','Evidence & review'],['engineering','layers','Engineering'],['lab','flask','Integrity lab']].map(([key,symbol,label])=>`<button data-action="navigate" data-view="${key}" data-shell-control>${icon(symbol)}<span>${label}</span></button>`).join('')}</nav>
-    <div class="sidebar-bottom"><div class="sandbox-pill"><span class="dot"></span>Synthetic workspace</div><p>One tab. All six accounts.</p><button data-action="reset" data-shell-control>Reset demo</button></div></aside>
-    <div class="app-body"><header class="topbar"><div class="topbar-title"><strong>Demo workspace</strong><span>Secure care, step by step</span></div><div class="persona-control"><span class="identity-avatar" id="identity">—</span><label for="persona">Presenting as</label><select id="persona" data-shell-control><option value="" disabled>Choose a user</option>${meta.personas.map(p=>`<option value="${esc(p.username)}">${esc(roles[p.username].label)}</option>`).join('')}</select></div></header>
-    <main class="content"><div class="message" id="status" role="status" hidden></div><div class="message error" id="error" role="alert" hidden></div><div id="guide" hidden></div><div id="working" class="fine" hidden>Updating workspace…</div><section id="workspace" aria-label="Current user workspace" tabindex="-1"></section><footer class="footer"><span>Demo mode · Synthetic data</span><span>MedAudit · Secure software engineering</span></footer></main></div></div>`;
+  $('#root').innerHTML=`<div class="app-shell">
+    <header class="app-header"><div class="header-main">
+      <button class="brand" data-action="navigate" data-view="overview" aria-label="MedAudit overview"><img class="brand-symbol" src="/assets/brand-mark.svg" alt="" width="40" height="40"><span class="wordmark">Med<span>Audit</span></span></button>
+      <span class="header-context">Demo workspace</span>
+      <div class="persona-control"><span class="identity-avatar" id="identity">—</span><label for="persona">Presenting as</label><select id="persona" data-shell-control><option value="" disabled>Choose a user</option>${meta.personas.map(p=>`<option value="${esc(p.username)}">${esc(roles[p.username].label)}</option>`).join('')}</select></div>
+      <button class="reset-control" data-action="reset" data-shell-control>Reset demo</button>
+    </div><div class="header-nav"><nav class="nav" aria-label="Demo navigation">
+      ${[['overview','grid','Overview'],['workspace','people','Live workspace'],['evidence','file','Evidence & review'],['engineering','layers','Engineering'],['lab','flask','Integrity lab']].map(([key,symbol,label])=>`<button data-action="navigate" data-view="${key}" data-shell-control>${icon(symbol)}<span>${label}</span></button>`).join('')}
+    </nav><span class="demo-environment"><span class="dot"></span>Synthetic data</span></div></header>
+    <div class="app-body"><main class="content"><div class="message" id="status" role="status" hidden></div><div class="message error" id="error" role="alert" hidden></div><div id="guide" hidden></div><div id="working" class="fine" hidden>Updating workspace…</div><section id="workspace" aria-label="Current user workspace" tabindex="-1"></section><footer class="footer"><span>Demo mode · Synthetic data</span><span>MedAudit · Secure software engineering</span></footer></main></div>
+  </div>`;
 }
 function renderTour() {
   const panel = $('#guide'); panel.hidden = tour < 0;
