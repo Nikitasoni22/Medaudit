@@ -4,7 +4,8 @@
 
 Run `python run.py --present` and open **http://127.0.0.1:8002**.
 Click **Start guided demo**, then use **Next step** to move through the story.
-The page changes the current account for you and displays short presenter notes.
+The page changes the current account for you and shows one short instruction.
+Open **Presenter notes** when you want the talking points for the current step.
 Use **Presenting as** at any time to explore a role directly.
 
 1. Reception: **Fill sample details**, then **Register patient**.

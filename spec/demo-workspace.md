@@ -39,3 +39,11 @@ Checks: `python -m pytest tests -q --cov=medaudit`,
 Framework references: https://fastapi.tiangolo.com/advanced/sub-applications/
 and https://www.starlette.io/middleware/. Child scheduler is intentionally off:
 mounted-app lifespans are not run by the parent; verification/checkpoints are manual.
+
+## UI refinement / 2026-12-01
+
+Owner requested a better UI without added complexity. Use a light sidebar and
+neutral surfaces, one primary demo action, six direct role cards, shorter page
+titles and step instructions. Put talking points in optional Presenter notes.
+Keep the existing role and security flows. Verify the full browser rehearsal on
+desktop, mobile and tablet, including card-based switching and note disclosure.

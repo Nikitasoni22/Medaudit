@@ -33,9 +33,18 @@ def main():
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto('http://127.0.0.1:18002')
-            page.get_by_role('heading', name='Care is personal. Access should be precise.').wait_for()
+            page.get_by_role('heading', name='Your secure care demo.').wait_for()
+            page.get_by_role('button', name='Switch to Pooja Mehta', exact=True).click()
+            expect(page.get_by_label('Presenting as')).to_have_value('nurse.mehta')
+            expect(page.get_by_label('Clinical notes', exact=True)).not_to_be_editable()
+            page.get_by_role('button', name='Overview', exact=True).click()
             page.get_by_role('button', name='Start guided demo', exact=True).click()
             expect(page.get_by_label('Presenting as')).to_have_value('recep.iyer')
+            notes = page.locator('.presenter-notes')
+            expect(notes).not_to_have_attribute('open', '')
+            notes.get_by_text('Presenter notes', exact=True).click()
+            expect(notes).to_contain_text('Reception can register a patient')
+            notes.get_by_text('Presenter notes', exact=True).click()
             page.get_by_role('button', name='Fill sample details', exact=True).click()
             def unavailable(route):
                 if route.request.method == 'POST':
@@ -104,7 +113,7 @@ def main():
             page.get_by_role('button', name='Restore original log', exact=True).click()
             expect(page.get_by_role('heading', name='Your evidence checks out.', exact=True)).to_be_visible()
             page.get_by_role('button', name='Engineering', exact=True).click()
-            expect(page.get_by_role('heading', name='Built to explain. Tested to prove.')).to_be_visible()
+            expect(page.get_by_role('heading', name='Engineering assurance')).to_be_visible()
             page.get_by_role('button', name='Evaluate policy', exact=True).click()
             expect(page.get_by_role('status')).to_contain_text('Simulation')
             # Switching away must revoke the auditor session and clear its evidence view.
@@ -128,7 +137,7 @@ def main():
             expect(page.get_by_label('Full name', exact=True)).to_have_value('Synthetic Invalid Date')
             page.once('dialog', lambda dialog: dialog.accept())
             page.get_by_role('button', name='Reset demo', exact=True).click()
-            expect(page.get_by_role('heading', name='Care is personal. Access should be precise.')).to_be_visible()
+            expect(page.get_by_role('heading', name='Your secure care demo.')).to_be_visible()
             expect(page.get_by_role('status')).to_contain_text('reset')
             assert len(page.context.pages) == 1, 'Demo opened another tab'
             page.screenshot(path=str(output / 'overview.png'), full_page=True)
