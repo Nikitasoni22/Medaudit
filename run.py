@@ -17,9 +17,19 @@ from medaudit.setup import init_system
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default=os.environ.get("MEDAUDIT_DATA", "data"))
 ap.add_argument("--demo", action="store_true", help="initialise with documented demo passwords if no data exists")
+ap.add_argument("--present", action="store_true", help="open a single-tab demonstration on fresh temporary synthetic data")
+ap.add_argument("--port", type=int, default=8002, help="presentation workspace port (with --present)")
 ap.add_argument("--checkpoint-interval", type=int, default=60, help="seconds between automatic verify+checkpoint (0=off)")
 ap.add_argument("--host", default="127.0.0.1")
 a = ap.parse_args()
+
+if a.present:
+    if a.host not in ('127.0.0.1', 'localhost', '::1'):
+        sys.exit('Presentation mode is loopback-only. Use --host 127.0.0.1.')
+    import uvicorn
+    print(f'\n  MedAudit demo workspace: http://{a.host}:{a.port}\n  Fresh synthetic data; existing data/ is unchanged.\n')
+    uvicorn.run('medaudit.demo.app:create', factory=True, host=a.host, port=a.port, log_level='warning')
+    sys.exit(0)
 
 cfg = Config(data_dir=a.data)
 if not os.path.exists(cfg.hospital_db):

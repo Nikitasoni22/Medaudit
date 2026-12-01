@@ -1,5 +1,37 @@
 # MedAudit demonstration
 
+## Recommended: one tab, all users
+
+Run `python run.py --present` and open **http://127.0.0.1:8002**.
+Click **Start guided demo**, then use **Next step** to move through the story.
+The page changes the current account for you and displays short presenter notes.
+Use **Presenting as** at any time to explore a role directly.
+
+1. Reception: **Fill sample details**, then **Register patient**.
+2. Assigned doctor: edit Aarav’s notes and **Save clinical record**.
+3. Other doctor: show that Aarav’s clinical fields are withheld by the server.
+4. Nurse: show the same record with read-only clinical fields.
+5. Emergency: enter a synthetic justification for Kabir and request access.
+6. Administrator: **Test clinical access** to show the real HTTP 403 response.
+7. Auditor: review the emergency event, save a disposition, and export evidence.
+8. Integrity lab: alter one record, try the refused export, then restore it.
+
+**Reset demo** asks for confirmation and replaces only this temporary workspace.
+Restarting the presentation server also starts fresh. During tampering, restore
+the original log before switching back to patient tools. Nothing in this mode
+changes the ordinary hospital dataset or its generated keys.
+
+This is a presentation convenience, not a deployment architecture: both existing
+APIs are mounted locally into one process. Every role still uses ordinary login
+and the existing server-side permission gates. The parent disables automatic
+checkpoint scheduling; use the explicit **Publish checkpoint** button.
+
+Automated rehearsal: `python scripts/demo_browser_check.py`. It checks the full
+story, actual role restrictions, one-tab navigation, evidence, reset and responsive
+layouts on disposable data, with screenshots in `.cache/demo-preview/`.
+
+## Separate-service demonstration
+
 Use Python 3.12 and a fresh synthetic installation. Install the locked runtime
 dependencies with `python -m pip install --require-hashes --only-binary=:all: -r requirements.lock`,
 then run `python run.py --demo`.

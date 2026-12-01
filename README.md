@@ -13,9 +13,9 @@ record, and can we prove nobody altered that history?**
 They are separate processes with separate data directories, as they would be on separate machines in production.
 
 
-## Version 2 demonstration workspace
+## One-tab presentation workspace
 
-![Auditor workspace](docs/screenshots/auditor-overview.png)
+![Single-tab MedAudit demo](docs/screenshots/presentation-overview.png)
 
 The redesigned hospital and auditor interfaces share an accessible, responsive
 clinical workspace. New features complete the investigation workflow:
@@ -30,15 +30,18 @@ clinical workspace. New features complete the investigation workflow:
 - **Engineering assurance:** inspect requirements, STRIDE threats, architecture,
   and test references; simulate the real role/relationship authorization policy
   without changing account access.
-- **Guided demonstration:** follow the complete access-to-evidence story and run
-  an isolated tampering/rollback lab with `python scripts/demo_lab.py`.
+- **Single-tab demonstration:** switch all six accounts, follow an eight-step
+  walkthrough and run a reversible on-page tamper experiment. Reset the temporary
+  workspace for the next presentation. A separate rollback lab remains available
+  with `python scripts/demo_lab.py`.
 - **Native Windows safety:** protected NTFS DACLs and process file locks, alongside
   the existing POSIX implementation. Use **Python 3.12** for the documented setup.
 
-Local verification: **73 tests passed**, **92% statement coverage** on Windows,
-no known advisories in the locked runtime dependency scan, and a completed desktop
-and mobile browser rehearsal. These are measured local results, not a claim of
-production security or complete standards compliance. See
+Presentation verification: **78 tests passed**, **93% statement coverage** on
+Windows, plus the automated one-tab desktop, tablet and mobile rehearsal.
+These are measured local results, not a claim of production security or complete
+standards compliance. The earlier runtime dependency scan and two-service evidence
+remain recorded in
 [verification evidence](docs/verification.json), [engineering methods](docs/ENGINEERING.md),
 and [the presentation walkthrough](docs/DEMO.md).
 
@@ -51,10 +54,23 @@ example `python run.py --demo --data data-v2` (add it to your local Git ignore).
 
 ```bash
 python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
-python run.py --demo            # creates ./data with demo accounts, starts both services
+python run.py --present         # single-tab demo; fresh temporary synthetic workspace
 ```
 
-Open <http://127.0.0.1:8000> (hospital) and <http://127.0.0.1:8001> (auditor).
+Open **<http://127.0.0.1:8002>** and click **Start guided demo**. The “Presenting as”
+selector switches all six accounts without typing passwords. The eight-step tour
+shows registration, assigned/unassigned doctors, read-only nursing, emergency
+access, administration, independent review and a reversible tampering experiment.
+JSON/CSV evidence downloads work in this same tab. Reset demo creates fresh sample
+records and keys; it never resets your ordinary `data/` installation.
+
+Presentation mode is loopback-only. Its known demo credentials work only against
+its temporary dataset. Both API services share a process for presentation;
+production still requires independent hosts/accounts and auditor key isolation.
+Tokens stay in memory, and changing personas revokes the previous session.
+
+For the original separate services, run `python run.py --demo`, then open
+<http://127.0.0.1:8000> (hospital) and <http://127.0.0.1:8001> (auditor).
 
 | Demo account | Password | Role |
 |---|---|---|
@@ -146,6 +162,7 @@ python -m ruff check medaudit tests scripts
 python scripts/demo_lab.py
 python -m playwright install chromium
 python scripts/browser_check.py
+python scripts/demo_browser_check.py
 ```
 
 The browser check starts disposable services on ports 18000/18001 and writes

@@ -35,6 +35,9 @@ jobs:
       - name: Browser acceptance checks
         if: runner.os == 'Linux'
         run: python scripts/browser_check.py
+      - name: Single-tab presentation acceptance checks
+        if: runner.os == 'Linux'
+        run: python scripts/demo_browser_check.py
       - name: Reject tracked generated secrets
         shell: bash
         run: |
